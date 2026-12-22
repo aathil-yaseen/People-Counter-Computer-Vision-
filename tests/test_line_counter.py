@@ -103,3 +103,14 @@ def test_completed_or_distant_movement_is_not_logged_as_rejected():
     assert reasons(range(50, 151, 5)) == []
     assert reasons([20, 30, 40, 30, 20]) == []
     assert reasons([60, 70, 130, 70, 60, 60]) == []  # one-frame box glitch
+
+
+def test_id_handed_over_at_the_picture_edge_does_not_count():
+    """Someone leaves at the edge; the tracker gives the ID to a person beyond the line."""
+    counter = LineCounter(CountingLine(0, 100, 200, 100))
+    for frame, y in enumerate([150, 150, 150]):
+        counter.update(frame, 1, 190, y)
+    counter.update(3, 1, 195, 150, cut_off=True)
+    for frame, y in enumerate([60, 55, 50], start=4):
+        counter.update(frame, 1, 180, y)
+    assert (counter.in_count, counter.out_count) == (0, 0)

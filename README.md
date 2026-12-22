@@ -84,7 +84,7 @@ The tracked point is the bottom centre of the box (the feet). The line has a buf
 
 1. A person has a confirmed side after 2 processed frames in a row beyond the band.
 2. A crossing counts when the confirmed side changes and the path cut the drawn line, not the space past its ends.
-3. Boxes touching the left or right picture edge are skipped, because the feet of a half-visible person are not reliable.
+3. Boxes touching the left or right picture edge are skipped, because the feet of a half-visible person are not reliable. The confirmed side is also forgotten, because the tracker may hand the ID of someone leaving to someone entering at the same place.
 4. Inside the band nothing changes, so standing on the line or turning back counts nothing.
 5. The person can be counted again only after completing a crossing the other way.
 
@@ -99,15 +99,15 @@ Clips are 10-15 second parts of the supplied reference videos at 1280x720, run w
 | Pedestrian flow, whole video | 620,420 - 1279,550 | Up | 4/0 | 4/0 |
 | CCTV People Demo 2, 6-21 s | 300,470 - 1150,470 | Down | 6/3 | 6/3 |
 | CCTV People Demo 2, 40-55 s | 200,400 - 1150,400 | Down | 3/3 | 3/3 |
-| People Walking, 0-15 s | 0,650 - 1279,650 | Down | 5/3 | 5/4 |
+| People Walking, 0-15 s | 0,650 - 1279,650 | Down | 5/3 | 5/3 |
 | CCTV People Demo 2, 24-39 s | 200,430 - 1150,430 | Down | 0/3 | 0/2 |
 | CCTV People Demo 2, 55-67 s | 200,470 - 1150,470 | Down | 3/2 | 3/2 |
 
 The first four clips were used during development, and the last two to check the result. Four of the six come from the same camera, so this is not a general accuracy figure.
 
-- **People Walking, one extra OUT**: a woman leaves at the right edge while a man walks in at the same place, and ByteTrack moves her ID to him. The ID jumps up the picture and looks like a crossing.
 - **CCTV 24-39 s, one missed OUT**: two people walk close together under one umbrella and only one of them is counted.
-- **Fixed during development**: the feet of people half outside the picture were trusted, which gave 6/5 on People Walking. Those boxes are now skipped.
+- **Fixed on People Walking**: this clip first gave 6/5, because the feet of people half outside the picture were trusted. Skipping those boxes gave 5/4. The last extra OUT came from a woman leaving at the right edge while a man walked in at the same place: ByteTrack gave him her ID. Forgetting the side at the edge gives 5/3. The rule was found on this clip, so its result is not independent evidence.
+- **Tried and not used**: YOLO11n at 960 px finds all three OUT on CCTV 24-39 s, but adds a false IN there, gives 7/4 instead of 6/3 on CCTV 6-21 s, and is about half as fast.
 
 Processing time for the CCTV 6-21 s clip (15 s, 720p, 25 fps, 375 frames), CPU only:
 

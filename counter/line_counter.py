@@ -99,9 +99,12 @@ class LineCounter:
         """Feed one foot point. Returns a Decision if a crossing just completed.
 
         cut_off: the box touches the left or right picture edge, so the person
-        is only partly visible and the foot point is not reliable. Skip it.
+        is only partly visible and the foot point is not reliable. Skip it, and
+        forget the side: one person may leave there while another enters, and
+        the tracker can give the second person the first one's ID.
         """
         if cut_off:
+            self._tracks.pop(track_id, None)
             return None
         state = self._tracks.setdefault(track_id, _TrackState())
         distance = self.line.signed_distance(x, y)
