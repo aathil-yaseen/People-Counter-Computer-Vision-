@@ -18,7 +18,7 @@ from . import components
 
 MODELS = {"Fast": "yolo11n.pt", "Accurate": "yolo11s.pt"}
 COORDINATES = ("Ax", "Ay", "Bx", "By")
-PREVIEW_SECONDS = 0.25  # how often the live picture is refreshed
+PREVIEW_SECONDS = 0.35  # how often the live picture is refreshed
 
 
 @st.cache_resource

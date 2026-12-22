@@ -6,7 +6,7 @@ import cv2
 import streamlit as st
 
 ASSETS = Path(__file__).with_name("assets")
-PREVIEW_SIDE = 720  # pixels, longest side of the picture shown during processing
+PREVIEW_SIDE = 1024  # pixels, longest side of the picture shown during processing
 
 
 def _asset(name):
@@ -57,11 +57,11 @@ def encode_frame(frame):
 
 
 def encode_preview(frame):
-    """About a ninth of the full picture's size. Pictures are queued, so on a slow connection
+    """As sharp as the page can show, at about a quarter of the size. Pictures are queued, so on a slow connection
     larger ones would arrive later and later, and the results after them."""
     scale = min(1.0, PREVIEW_SIDE / max(frame.shape[:2]))
     small = cv2.resize(frame, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
-    return _data_url(small, "webp", [cv2.IMWRITE_WEBP_QUALITY, 40])
+    return _data_url(small, "webp", [cv2.IMWRITE_WEBP_QUALITY, 45])
 
 
 def live_picture(slot, image):

@@ -64,4 +64,4 @@ def test_live_preview_is_much_smaller_than_the_full_picture(walking_clip):
     _info, frame = open_video(str(walking_clip))
     preview = encode_preview(frame)
     assert preview.startswith("data:image/webp;base64,")
-    assert len(preview) < len(encode_frame(frame)) / 3
+    assert len(preview) < len(encode_frame(frame)) / 2
