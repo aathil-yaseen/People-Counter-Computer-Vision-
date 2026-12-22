@@ -11,7 +11,14 @@ export default function ({ data, parentElement: root }) {
   const slider = $("input"), marks = $(".marks"), list = $("ol");
   const kind = (d) => (d.kind === "IN" || d.kind === "OUT" ? d.kind : "no");
   const video = () => document.querySelector(".st-key-result_video video");
-  const seek = (time) => { const v = video(); if (v) v.currentTime = Math.max(0, Math.min(time, duration - 0.05)); };
+  const seek = (time) => {
+    const v = video();
+    if (!v) return;
+    const go = () => { v.currentTime = Math.max(0, Math.min(time, duration - 0.05)); };
+    // Streamlit sets the position to 0 once a video has loaded, so an early click has to wait for that.
+    if (v.readyState > 0) go();
+    else v.addEventListener("loadedmetadata", () => setTimeout(go), { once: true });
+  };
 
   slider.max = duration;
   const peak = Math.max(1, ...people);

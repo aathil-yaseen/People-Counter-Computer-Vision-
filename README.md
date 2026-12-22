@@ -113,6 +113,7 @@ Processing time for the CCTV 6-21 s clip (15 s, 720p, 25 fps, 375 frames), CPU o
 
 | Environment | Time | Frames per second | Result IN/OUT |
 |---|---|---|---|
+| Streamlit Community Cloud, Linux (hosted app) | 28-38 s | 10-14 | 6/3 |
 | Laptop on battery, Intel i7-1255U, Windows | 32-59 s | 6-12 | 6/3 |
 
 The automated tests cover the crossing rule (jitter, turning back, lingering, fast jumps, opposite crossings, walking around the line), ID stitching, exports, damaged files, the interface flow, and a full run of the real model on a clip generated during the test. They run on every push.

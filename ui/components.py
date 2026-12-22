@@ -51,6 +51,11 @@ def encode_frame(frame):
     return "data:image/jpeg;base64," + base64.b64encode(jpeg).decode()
 
 
+def live_picture(slot, image):
+    """The picture is part of the page. As a file, it could be replaced before a slow connection fetched it."""
+    slot.html(f'<img class="live" src="{image}" alt="Video being processed">')
+
+
 def line_editor(image, info, settings, on_moved):
     """on_moved is called after a drag; read st.session_state.line_editor.moved there."""
     _line_editor(key="line_editor", on_moved_change=on_moved, data={

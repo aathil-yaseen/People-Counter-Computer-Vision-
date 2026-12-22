@@ -29,6 +29,8 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 
 .file-title { font: 600 1.6rem/1.2 var(--condensed); overflow-wrap: anywhere; margin: .5rem 0 .1rem; }
 
+.live { display: block; width: 100%; max-height: 78vh; object-fit: contain; }
+
 /* Totals */
 .totals { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2px; margin: .75rem 0 .5rem; }
 .totals div { padding: .9rem 1.25rem 1.1rem; color: #fff; }

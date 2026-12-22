@@ -152,7 +152,7 @@ def processing_screen():
         bar = st.progress(0.0, "Loading the model")
         st.button("Cancel", on_click=go_to, args=("setup",), width="stretch")  # a click interrupts this run
     live = picture.empty()
-    live.image(state.image, width="stretch")
+    components.live_picture(live, state.image)
 
     line = CountingLine(*settings["line"], settings["entry"])
     lock = processing_lock()
@@ -167,7 +167,7 @@ def processing_screen():
                 for step in steps:
                     if time.monotonic() - shown > PREVIEW_SECONDS:
                         shown = time.monotonic()
-                        live.image(cv2.cvtColor(step.frame, cv2.COLOR_BGR2RGB), output_format="JPEG", width="stretch")
+                        components.live_picture(live, components.encode_frame(step.frame))
                         counts.html(totals(step.in_count, step.out_count, net=False))
                         bar.progress(min(1.0, step.done / step.total),
                                      f"Frame {step.done} of {step.total}, {step.fps:.1f} per second")
