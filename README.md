@@ -2,6 +2,8 @@
 
 A web app that detects people in an MP4 video, tracks them, and counts how many cross a line in each direction.
 
+**Live app:** https://zahsxnq3brhovspyavevfm.streamlit.app/ (it sleeps after 12 hours without visitors; press the wake-up button and wait a moment)
+
 ## Setup
 
 Python 3.12. No GPU needed.
@@ -94,7 +96,12 @@ Observations:
 
 Unit tests cover jitter, turning back, lingering, fast jumps, opposite crossings, ID changes and walking around the line. Vertical and HEVC videos, damaged files, two users at once and removing a video during processing were also checked.
 
-Processing time: 25.5 s for a 15 s, 720p, 25 fps clip (375 frames) on an Intel i7-1255U laptop, CPU only.
+Processing time for the CCTV 6-21 s clip (15 s, 720p, 25 fps, 375 frames), CPU only:
+
+| Environment | Time | Result IN/OUT |
+|---|---|---|
+| Streamlit Community Cloud, Linux (hosted app) | 27.6 s | 6/3 |
+| Laptop, Intel i7-1255U, Windows | 25.5 s | 6/3 |
 
 ## Deploy (Streamlit Community Cloud, free)
 
