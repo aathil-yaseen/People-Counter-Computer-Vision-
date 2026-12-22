@@ -1,10 +1,10 @@
-"""Compare actual with hand-counted totals.  python evaluate.py videos/clips.json
+"""Compare the app's totals with hand counts.  python evaluate.py videos/clips.json
 
 clips.json: [{"video": "a.mp4", "line": [ax, ay, bx, by], "entry": "Down / Right",
               "margin": 12, "expected_in": 3, "expected_out": 2}]
 """
+import argparse
 import json
-import sys
 from pathlib import Path
 
 from counter.line_counter import ENTRY_DOWN_RIGHT, CountingLine
@@ -19,11 +19,12 @@ def main(config_path):
     for clip in json.loads(config.read_text(encoding="utf-8")):
         source = config.parent / clip["video"]
         line = CountingLine(*clip["line"], clip.get("entry", ENTRY_DOWN_RIGHT))
-        for last in process_video(source, line, str(out_dir / source.name), clip.get("margin", 12)):
-            pass
+        *_, last = process_video(source, line, str(out_dir / source.name), clip.get("margin", 12))
         print(f"| {source.name} | {clip['expected_in']}/{clip['expected_out']} "
               f"| {last.in_count}/{last.out_count} | {last.elapsed:.1f} |", flush=True)
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    parser = argparse.ArgumentParser(description="Compare the app's totals with hand counts.")
+    parser.add_argument("config", help="JSON file with clips, lines and expected counts")
+    main(parser.parse_args().config)

@@ -36,7 +36,8 @@ def choose_line(info, key):
     w, h = info.width, info.height
     st.caption(f"Line in pixels of the picture below: x 0-{w - 1} (left to right), y 0-{h - 1} (top to bottom)")
     columns = st.columns(4)
-    defaults = [("A x", round(w * .1), w), ("A y", round(h * .55), h), ("B x", round(w * .9), w), ("B y", round(h * .55), h)]
+    middle = round(h * .55)
+    defaults = [("A x", round(w * .1), w), ("A y", middle, h), ("B x", round(w * .9), w), ("B y", middle, h)]
     points = [column.number_input(label, 0, limit - 1, value, step=10, key=f"{label}-{key}")
               for column, (label, value, limit) in zip(columns, defaults)]
     entry = st.radio("Direction that means ENTRY (green arrow)", [ENTRY_DOWN_RIGHT, ENTRY_UP_LEFT], horizontal=True)
@@ -104,13 +105,17 @@ def main():
             drawing.draw_line(frame, line, margin)
             st.image(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
             model = st.radio("Model", list(MODELS), horizontal=True)
+            settings = (line, margin, model)
             if st.button("Start", type="primary"):
                 st.session_state.pop("result", None)
                 st.session_state["result"] = run(path, line, margin, MODELS[model], folder)
+                st.session_state["result_settings"] = settings
         except ValueError as error:  # includes VideoError
             st.error(str(error))
             return
     if "result" in st.session_state:
+        if st.session_state["result_settings"] != settings:
+            st.warning("The settings have changed since this result. Press Start to count again.")
         show_result(st.session_state["result"])
 
 

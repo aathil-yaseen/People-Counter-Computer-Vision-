@@ -1,7 +1,7 @@
 .venv/
 __pycache__/
 .pytest_cache/
-# reference footage must never be published
+# Reference footage and model weights are not published
 *.mp4
 *.pt
 videos/

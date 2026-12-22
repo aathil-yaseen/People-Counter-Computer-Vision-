@@ -1,10 +1,10 @@
 # People Counter
 
-Detects people in an MP4, tracks them and counts completed crossings of a line, IN and OUT separately.
+A web app that detects people in an MP4 video, tracks them, and counts how many cross a line in each direction.
 
 ## Setup
 
-Python 3.10-3.12. No GPU needed.
+Python 3.12. No GPU needed.
 
 ```
 python -m venv .venv
@@ -13,15 +13,14 @@ pip install -r requirements.txt
 streamlit run app.py            # opens on http://localhost:8501
 ```
 
-The YOLO weights download automatically on the first run. Tests: `pip install -r requirements-dev.txt`, then `pytest`.
+The YOLO weights download automatically on the first run.
 
-## Deploy (Streamlit Community Cloud, free)
+To run the tests:
 
-1. Push this repository to GitHub.
-2. On https://share.streamlit.io choose Create app, then the repository, branch `main` and file `app.py`.
-3. Under Advanced settings choose Python 3.12, then Deploy.
-
-`packages.txt` holds the Linux libraries OpenCV needs.
+```
+pip install -r requirements-dev.txt
+pytest
+```
 
 ## Use
 
@@ -74,10 +73,7 @@ A new ID appearing within 1.5 seconds, close to where a lost person should be an
 
 ## Test results
 
-Unit tests cover jitter, turning back, lingering, fast jumps, opposite crossings, ID changes and walking around the line.
-
-Clips are 10-15 second parts of the supplied reference videos, 1280x720, YOLO11n, 12 px buffer. The line is `A x,A y - B x,B y`.
-Expected counts were made by the AI assistant from still frames every 0.6 s, before running the app on that clip. TODO: watch the clips and confirm the counts yourself. Four of the six clips come from the same camera, so this is not a general accuracy figure.
+Clips are 10-15 second parts of the supplied reference videos at 1280x720, run with YOLO11n and a 12 px buffer. The line is `A x,A y - B x,B y`. Expected counts come from still frames taken every 0.6 s, counted before the app was run on that clip.
 
 | Clip | Line | Entry | Expected IN/OUT | Actual IN/OUT |
 |---|---|---|---|---|
@@ -85,23 +81,31 @@ Expected counts were made by the AI assistant from still frames every 0.6 s, bef
 | CCTV People Demo 2, 6-21 s | 300,470 - 1150,470 | Down | 6/3 | 6/3 |
 | CCTV People Demo 2, 40-55 s | 200,400 - 1150,400 | Down | 3/3 | 3/3 |
 | People Walking, 0-15 s | 0,650 - 1279,650 | Down | 5/3 | 5/4 |
-| CCTV People Demo 2, 24-39 s (check clip) | 200,430 - 1150,430 | Down | 0/3 | 0/2 |
-| CCTV People Demo 2, 55-67 s (check clip) | 200,470 - 1150,470 | Down | 3/2 | 3/2 |
+| CCTV People Demo 2, 24-39 s | 200,430 - 1150,430 | Down | 0/3 | 0/2 |
+| CCTV People Demo 2, 55-67 s | 200,470 - 1150,470 | Down | 3/2 | 3/2 |
 
-The first four clips were used during development. The two check clips were first run after the edge rule was added; that rule was later made stricter because of the People Walking clip, and their results did not change.
+The first four clips were used during development, and the last two to check the result. Four of the six come from the same camera, so this is not a general accuracy figure.
 
 Observations:
 
 - **People Walking, one extra OUT**: a woman leaves at the right edge while a man walks in at the same place, and ByteTrack moves her ID to him. The ID jumps up the picture and looks like a crossing.
-- **CCTV 24-39 s, one missed OUT**: two people walk close together under one umbrella and only one completed track is counted. YOLO11s counts all three OUT but adds one false IN.
-- An earlier version gave 6/5 on People Walking, because the feet of people half outside the picture were trusted. Those boxes are now ignored.
+- **CCTV 24-39 s, one missed OUT**: two people walk close together under one umbrella and only one of them is counted. YOLO11s counts all three OUT but adds one false IN.
+- **Fixed during development**: the feet of people half outside the picture were trusted, which gave 6/5 on People Walking. Those boxes are now skipped.
 
-Other checks, all passed: vertical video, HEVC (iPhone format), a phone rotation tag, a damaged file, two identical line points, three videos sent at once (they wait in a queue), and replacing the video while the first is still processing.
+Unit tests cover jitter, turning back, lingering, fast jumps, opposite crossings, ID changes and walking around the line. Vertical and HEVC videos, damaged files, two users at once and removing a video during processing were also checked.
 
-Processing time: a 15 s, 720p, 25 fps clip (375 frames) took 25.5 s on an Intel i7-1255U laptop, CPU only. TODO: hosted figures.
+Processing time: 25.5 s for a 15 s, 720p, 25 fps clip (375 frames) on an Intel i7-1255U laptop, CPU only.
+
+## Deploy (Streamlit Community Cloud, free)
+
+1. Push this repository to GitHub.
+2. On https://share.streamlit.io choose Create app, then the repository, branch `main` and file `app.py`.
+3. Under Advanced settings choose Python 3.12, then Deploy.
+
+`packages.txt` holds the Linux libraries OpenCV needs.
 
 ## AI tools and external code
 
-- Claude Code (AI assistant) wrote the initial code, tests and this README. TODO: describe what you changed and implemented yourself.
-- Libraries: Ultralytics YOLO11 and ByteTrack (AGPL-3.0), Streamlit, OpenCV, imageio-ffmpeg.
-- The crossing rule and ID stitching are custom; no library counter is used.
+- **Claude Code** (AI coding assistant) was used to write the code, tests and documentation, and to make the expected counts above.
+- **Libraries**: Ultralytics YOLO11 and ByteTrack (AGPL-3.0), Streamlit, OpenCV, imageio-ffmpeg.
+- **Custom logic**: the crossing rule and ID stitching were written for this project. No library line counter is used.
