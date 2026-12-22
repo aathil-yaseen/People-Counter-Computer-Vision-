@@ -6,6 +6,7 @@ import cv2
 import streamlit as st
 
 ASSETS = Path(__file__).with_name("assets")
+PREVIEW_SIDE = 720  # pixels, longest side of the picture shown during processing
 
 
 def _asset(name):
@@ -43,12 +44,24 @@ def rule_illustration():
     _rule(key="rule")
 
 
+def _data_url(frame, extension, options):
+    ok, encoded = cv2.imencode(f".{extension}", frame, options)
+    if not ok:
+        raise ValueError("The picture could not be prepared for display.")
+    return f"data:image/{extension};base64," + base64.b64encode(encoded).decode()
+
+
 def encode_frame(frame):
     """BGR frame -> data URL for the browser."""
-    ok, jpeg = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, 85])
-    if not ok:
-        raise ValueError("The first frame could not be prepared for display.")
-    return "data:image/jpeg;base64," + base64.b64encode(jpeg).decode()
+    return _data_url(frame, "jpeg", [cv2.IMWRITE_JPEG_QUALITY, 85])
+
+
+def encode_preview(frame):
+    """About a ninth of the full picture's size. Pictures are queued, so on a slow connection
+    larger ones would arrive later and later, and the results after them."""
+    scale = min(1.0, PREVIEW_SIDE / max(frame.shape[:2]))
+    small = cv2.resize(frame, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
+    return _data_url(small, "webp", [cv2.IMWRITE_WEBP_QUALITY, 40])
 
 
 def live_picture(slot, image):

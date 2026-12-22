@@ -18,7 +18,7 @@ from . import components
 
 MODELS = {"Fast": "yolo11n.pt", "Accurate": "yolo11s.pt"}
 COORDINATES = ("Ax", "Ay", "Bx", "By")
-PREVIEW_SECONDS = 0.4  # how often the live picture is refreshed
+PREVIEW_SECONDS = 0.25  # how often the live picture is refreshed
 
 
 @st.cache_resource
@@ -167,7 +167,7 @@ def processing_screen():
                 for step in steps:
                     if time.monotonic() - shown > PREVIEW_SECONDS:
                         shown = time.monotonic()
-                        components.live_picture(live, components.encode_frame(step.frame))
+                        components.live_picture(live, components.encode_preview(step.frame))
                         counts.html(totals(step.in_count, step.out_count, net=False))
                         bar.progress(min(1.0, step.done / step.total),
                                      f"Frame {step.done} of {step.total}, {step.fps:.1f} per second")

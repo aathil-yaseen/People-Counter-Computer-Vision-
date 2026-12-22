@@ -4,6 +4,9 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
+from counter.video_io import open_video
+from ui.components import encode_frame, encode_preview
+
 APP = str(Path(__file__).parent.parent / "app.py")
 
 
@@ -55,3 +58,10 @@ def test_video_without_readable_frames_shows_an_error(app, walking_clip, monkeyp
     next(b for b in app.button if b.label == "Start counting").click().run()
     assert not app.exception
     assert "No frames" in app.error[0].value
+
+
+def test_live_preview_is_much_smaller_than_the_full_picture(walking_clip):
+    _info, frame = open_video(str(walking_clip))
+    preview = encode_preview(frame)
+    assert preview.startswith("data:image/webp;base64,")
+    assert len(preview) < len(encode_frame(frame)) / 3
