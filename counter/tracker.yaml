@@ -1,0 +1,8 @@
+# ByteTrack settings (fixed camera, so no camera-motion compensation needed)
+tracker_type: bytetrack
+track_high_thresh: 0.35   # first association
+track_low_thresh: 0.1     # second association keeps partly hidden people
+new_track_thresh: 0.4     # confidence needed to start a new ID
+track_buffer: 45          # processed frames a lost ID is kept alive
+match_thresh: 0.8
+fuse_score: True

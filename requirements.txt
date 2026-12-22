@@ -1,0 +1,10 @@
+# Linux (hosting): CPU-only PyTorch for Python 3.12, much smaller than the default GPU build
+torch @ https://download.pytorch.org/whl/cpu/torch-2.16.0%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl ; sys_platform == "linux"
+torchvision @ https://download.pytorch.org/whl/cpu/torchvision-0.29.2%2Bcpu-py3-none-manylinux_2_28_x86_64.whl ; sys_platform == "linux"
+torch==2.16.0 ; sys_platform != "linux"
+torchvision==0.29.2 ; sys_platform != "linux"
+ultralytics==8.4.253
+lap==0.5.14
+streamlit==1.69.0
+opencv-python==5.1.0.95
+imageio-ffmpeg==0.8.2
