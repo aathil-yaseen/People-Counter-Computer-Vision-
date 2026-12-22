@@ -176,6 +176,10 @@ def processing_screen():
             if not run.people_per_frame:
                 raise VideoError("No frames could be read from this video.")
             state.report, state.result_video = run.report(), output.read_bytes()
+    except VideoError as error:
+        bar.empty()
+        panel.error(str(error))
+        return
     finally:
         lock.release()
     go_to("results")

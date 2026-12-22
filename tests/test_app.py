@@ -47,3 +47,11 @@ def test_line_that_is_too_short_is_rejected(app, walking_clip):
     next(b for b in app.button if b.label == "Start counting").click().run()
     assert "at least 10 pixels" in app.error[0].value
     assert app.session_state.screen == "setup"
+
+
+def test_video_without_readable_frames_shows_an_error(app, walking_clip, monkeypatch):
+    monkeypatch.setattr("counter.pipeline.read_frames", lambda info: iter(()))
+    upload(app, "walking.mp4", walking_clip.read_bytes())
+    next(b for b in app.button if b.label == "Start counting").click().run()
+    assert not app.exception
+    assert "No frames" in app.error[0].value
