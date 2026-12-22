@@ -3,3 +3,22 @@ maxUploadSize = 100
 
 [browser]
 gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#17191C"
+backgroundColor = "#F3F4F1"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#17191C"
+borderColor = "#D3D6CF"
+linkColor = "#17191C"
+greenColor = "#0F7A4D"
+redColor = "#C63A21"
+baseRadius = "4px"
+buttonRadius = "4px"
+showWidgetBorder = true
+font = "Barlow:https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap, sans-serif"
+headingFont = "Barlow Semi Condensed:https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap, sans-serif"

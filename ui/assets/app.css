@@ -1,0 +1,48 @@
+/* Look: station signage. Ink on pale grey, yellow only for the line, green IN, red OUT. */
+:root {
+  --ink: #17191C; --muted: #5C615B; --rule: #D3D6CF; --paper: #F3F4F1;
+  --signal: #FFC800; --in: #0F7A4D; --out: #C63A21;
+  --condensed: "Barlow Semi Condensed", "Barlow", sans-serif;
+}
+.stMainBlockContainer { max-width: 1240px; padding: 1.5rem 2rem 4rem; }
+header.stAppHeader { background: transparent; }
+h1, h2, h3 { text-wrap: balance; }
+
+.masthead { display: flex; align-items: center; gap: .75rem; padding-bottom: 1rem; border-bottom: 2px solid var(--ink); }
+/* Mark: two doors with the counting line across them */
+.masthead i { width: 30px; height: 30px; flex: none; background:
+  linear-gradient(var(--signal), var(--signal)) 0 50% / 100% 5px no-repeat,
+  linear-gradient(90deg, var(--ink) 13px, transparent 13px 17px, var(--ink) 17px); }
+.masthead b { font: 700 1.5rem/1 var(--condensed); }
+.masthead span { color: var(--muted); margin-left: auto; text-align: right; }
+
+.lead h1 { font: 700 clamp(2.4rem, 5.2vw, 4.1rem)/1.0 var(--condensed); letter-spacing: -.015em; margin: 1.5rem 0 1rem; padding: 0; }
+.lead p { font-size: 1.15rem; line-height: 1.5; max-width: 34rem; margin: 0 0 .5rem; }
+.quiet { color: var(--muted); font-size: .95rem; line-height: 1.5; }
+
+[data-testid="stFileUploaderDropzone"] { background: #fff; border: 2px solid var(--ink); padding: 1.25rem; transition: background .15s; }
+[data-testid="stFileUploaderDropzone"]:hover { background: #FFF6D1; }
+[data-testid="stBaseButton-primary"] { background: var(--signal); color: var(--ink); border: 2px solid var(--ink); font-weight: 600; min-height: 3rem; transition: background .15s, transform .1s; }
+[data-testid="stBaseButton-primary"]:hover { background: #FFD83D; color: var(--ink); border-color: var(--ink); }
+[data-testid="stBaseButton-primary"]:active { transform: translateY(1px); }
+button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+.file-title { font: 600 1.6rem/1.2 var(--condensed); overflow-wrap: anywhere; margin: .5rem 0 .1rem; }
+
+/* Totals */
+.totals { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2px; margin: .75rem 0 .5rem; }
+.totals div { padding: .9rem 1.25rem 1.1rem; color: #fff; }
+.totals .in { background: var(--in); } .totals .out { background: var(--out); } .totals .net { background: var(--ink); }
+.totals span { display: block; font-size: 1rem; font-weight: 500; }
+.totals strong { display: block; font: 700 clamp(2.8rem, 6vw, 4.4rem)/.95 var(--condensed); font-variant-numeric: tabular-nums; }
+.totals.small { grid-template-columns: 1fr 1fr; } .totals.small strong { font-size: 3.5rem; }
+ul.facts.facts { display: flex; flex-wrap: wrap; gap: .25rem 1.75rem; color: var(--muted); margin: 0 0 1.25rem; padding: 0; list-style: none; }
+ul.facts.facts li { margin: 0; padding: 0; }
+.facts b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 640px) {
+  .stMainBlockContainer { padding: 1rem 1rem 3rem; }
+  .masthead span { display: none; }
+  .totals div { padding: .7rem .8rem .8rem; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

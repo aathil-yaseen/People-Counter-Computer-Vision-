@@ -1,0 +1,22 @@
+:host { font-family: "Barlow", sans-serif; color: #17191C; }
+.now { display: flex; gap: 2px; font-weight: 600; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.now span { padding: .4rem .9rem; color: #fff; min-width: 4.5rem; box-sizing: border-box; }
+.clock { background: #17191C; } .in { background: #0F7A4D; } .out { background: #C63A21; }
+.track { position: relative; height: 84px; background: #fff; border: 1px solid #D3D6CF; }
+.track svg { position: absolute; inset: 24px 0 0; width: 100%; height: 60px; } .track path { fill: #DDE1D8; }
+.playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: #17191C; pointer-events: none; }
+input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.track:focus-within { outline: 3px solid #17191C; outline-offset: 2px; }
+.mark { position: absolute; width: 12px; height: 22px; margin-left: -6px; border: 0; padding: 0; }
+.mark.IN { top: 4px; background: #0F7A4D; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.mark.OUT { top: 4px; background: #C63A21; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.mark.no { top: 8px; height: 12px; background: #6C716A; border-radius: 50%; }
+.legend { color: #5C615B; font-size: .9rem; margin: .4rem 0 0; }
+section[hidden] { display: none; }
+ol { list-style: none; margin: 0; padding: 0; max-height: 500px; overflow-y: auto; border-top: 1px solid #D3D6CF; }
+li button { display: grid; grid-template-columns: 4rem 1fr auto; width: 100%; gap: .5rem; align-items: baseline; text-align: left; font: 500 1rem "Barlow", sans-serif;
+  color: inherit; background: none; border: 0; border-bottom: 1px solid #D3D6CF; padding: .6rem .4rem; cursor: pointer; font-variant-numeric: tabular-nums; transition: background .12s; }
+li button:hover, li.on button { background: #FFF0B3; } li button:focus-visible { outline: 3px solid #17191C; outline-offset: -3px; }
+li b { font-weight: 600; } li.IN b { color: #0F7A4D; } li.OUT b { color: #C63A21; } li.no b { color: #4C514B; }
+li small { font-size: .9rem; color: #5C615B; }
+.none { background: #FFF0B3; padding: .8rem 1rem; }

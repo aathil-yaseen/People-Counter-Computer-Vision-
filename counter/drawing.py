@@ -1,44 +1,82 @@
-"""Everything drawn on the frames."""
+"""Everything drawn on the frames. Colours are BGR."""
 import cv2
+import numpy as np
 
-IN_COLOR = (80, 200, 80)
-OUT_COLOR = (60, 90, 240)
-LINE_COLOR = (0, 220, 255)
-BOX_COLOR = (230, 160, 40)
+IN_COLOR = (107, 168, 23)
+OUT_COLOR = (47, 73, 226)
+LINE_COLOR = (0, 200, 255)
+NEUTRAL = (245, 245, 245)
+INK = (26, 24, 22)
+DIRECTION_COLORS = {"IN": IN_COLOR, "OUT": OUT_COLOR}
 FONT = cv2.FONT_HERSHEY_SIMPLEX
 
 
-def _text(frame, text, org, color, scale=0.6):
-    cv2.putText(frame, text, org, FONT, scale, (0, 0, 0), 4, cv2.LINE_AA)
-    cv2.putText(frame, text, org, FONT, scale, color, 1, cv2.LINE_AA)
+def _chip(frame, text, x, y, background, color, scale=0.45):
+    """Text on a solid background; (x, y) is the bottom-left corner."""
+    (width, height), _ = cv2.getTextSize(text, FONT, scale, 1)
+    x = int(np.clip(x, 0, max(0, frame.shape[1] - width - 10)))
+    y = max(y, height + 10)
+    cv2.rectangle(frame, (x, y - height - 10), (x + width + 10, y), background, -1)
+    cv2.putText(frame, text, (x + 5, y - 5), FONT, scale, color, 1, cv2.LINE_AA)
 
 
 def draw_line(frame, line, margin):
     nx, ny = line.entry_normal
-    a, b = (line.ax, line.ay), (line.bx, line.by)
+    ends = [(line.ax, line.ay), (line.bx, line.by)]
+
+    def shifted(offset):
+        return [(round(x + nx * offset), round(y + ny * offset)) for x, y in ends]
+
     for offset in (-margin, margin):  # edges of the buffer band
-        cv2.line(frame, *[(round(x + nx * offset), round(y + ny * offset)) for x, y in (a, b)],
-                 LINE_COLOR, 1, cv2.LINE_AA)
-    cv2.line(frame, *[(round(x), round(y)) for x, y in (a, b)], LINE_COLOR, 3, cv2.LINE_AA)
-    _text(frame, "A", (round(line.ax) + 5, round(line.ay) - 8), LINE_COLOR)
-    _text(frame, "B", (round(line.bx) - 18, round(line.by) - 8), LINE_COLOR)
+        cv2.line(frame, *shifted(offset), LINE_COLOR, 1, cv2.LINE_AA)
+    cv2.line(frame, *shifted(0), LINE_COLOR, 3, cv2.LINE_AA)
     mx, my = (line.ax + line.bx) / 2, (line.ay + line.by) / 2
-    tip = (round(mx + nx * 60), round(my + ny * 60))
-    cv2.arrowedLine(frame, (round(mx), round(my)), tip, IN_COLOR, 3, cv2.LINE_AA, tipLength=0.3)
-    _text(frame, "IN", (tip[0] + 8, tip[1]), IN_COLOR, 0.7)
+    tip = (round(mx + nx * 46), round(my + ny * 46))
+    cv2.arrowedLine(frame, (round(mx), round(my)), tip, LINE_COLOR, 3, cv2.LINE_AA, tipLength=0.35)
+    _chip(frame, "IN", tip[0] + 10, tip[1] + 8, LINE_COLOR, INK)
 
 
-def draw_person(frame, track_id, box, direction=None):
+def draw_trail(frame, points, color):
+    if len(points) > 1:
+        cv2.polylines(frame, [np.int32(points)], False, color, 2, cv2.LINE_AA)
+
+
+def draw_person(frame, track_id, person, direction=None):
     """direction: set for a moment after a crossing, to highlight it."""
-    color = {"IN": IN_COLOR, "OUT": OUT_COLOR}.get(direction, BOX_COLOR)
-    x1, y1, x2, y2 = map(round, box)
+    color = DIRECTION_COLORS.get(direction, NEUTRAL)
+    x1, y1, x2, y2 = map(round, person[1:5])
+    cv2.rectangle(frame, (x1, y1), (x2, y2), INK, 4)
     cv2.rectangle(frame, (x1, y1), (x2, y2), color, 3 if direction else 2)
-    cv2.circle(frame, ((x1 + x2) // 2, y2), 4, color, -1)
-    _text(frame, f"ID {track_id}" + (f" {direction}" if direction else ""), (x1, max(15, y1 - 6)), color, 0.5)
+    label = f"{track_id}  {person.confidence:.0%}" + (f"  {direction}" if direction else "")
+    _chip(frame, label, x1 - 1, y1, color, NEUTRAL if direction else INK)
 
 
 def draw_counts(frame, in_count, out_count, seconds):
-    cv2.rectangle(frame, (0, 0), (330, 40), (30, 30, 30), -1)
-    _text(frame, f"IN: {in_count}", (10, 28), IN_COLOR, 0.8)
-    _text(frame, f"OUT: {out_count}", (110, 28), OUT_COLOR, 0.8)
-    _text(frame, f"{seconds:5.1f}s", (240, 28), (255, 255, 255), 0.7)
+    cells = ((f"IN {in_count}", IN_COLOR), (f"OUT {out_count}", OUT_COLOR), (f"{seconds:.1f} s", INK))
+    for i, (text, color) in enumerate(cells):
+        x = 12 + i * 112
+        cv2.rectangle(frame, (x, 12), (x + 108, 48), color, -1)
+        cv2.putText(frame, text, (x + 12, 38), FONT, 0.7, NEUTRAL, 2, cv2.LINE_AA)
+
+
+def draw_path_map(frame, line, margin, paths, events):
+    """Every foot path on one picture; counted people are coloured by direction."""
+    canvas = cv2.addWeighted(cv2.cvtColor(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY), cv2.COLOR_GRAY2BGR), 0.45,
+                             np.full_like(frame, 255), 0.55, 0)
+    crossings = {}
+    for event in events:
+        crossings.setdefault(event.track_id, []).append(event)
+    for track_id, points in sorted(paths.items(), key=lambda item: item[0] in crossings):
+        start = 0
+        # Each part of a path takes the colour of the crossing it leads to.
+        for event in crossings.get(track_id, []):
+            end = next((i for i, point in enumerate(points) if point[0] > event.frame), len(points))
+            color = DIRECTION_COLORS[event.kind]
+            draw_trail(canvas, [p[1:] for p in points[start:end]], color)
+            if end:
+                cv2.circle(canvas, tuple(np.int32(points[end - 1][1:])), 7, color, -1, cv2.LINE_AA)
+            start = max(0, end - 1)
+        last = DIRECTION_COLORS[crossings[track_id][-1].kind] if track_id in crossings else (150, 145, 140)
+        draw_trail(canvas, [p[1:] for p in points[start:]], last)
+    draw_line(canvas, line, margin)
+    return canvas

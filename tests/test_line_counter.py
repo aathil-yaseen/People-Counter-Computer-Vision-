@@ -1,7 +1,6 @@
 import pytest
 
-from counter.line_counter import ENTRY_UP_LEFT, CountingLine, LineCounter
-from counter.stitcher import TrackStitcher
+from counter.line_counter import ENTRY_UP_LEFT, TURNED_BACK, WENT_AROUND, CountingLine, LineCounter
 
 LINE = CountingLine(0, 100, 200, 100)  # horizontal, entering = moving down
 
@@ -64,35 +63,6 @@ def test_too_short_line_is_rejected():
         CountingLine(5, 5, 6, 6)
 
 
-def test_stitcher_keeps_identity_after_short_gap():
-    s = TrackStitcher(max_gap=30)
-    for f in range(20):
-        first = s.update(f, [(7, 100, 5 * f, 100, False)])
-    assert s.update(30, [(9, 100, 150, 100, False)]) == first
-
-
-def test_stitcher_rejects_far_late_or_visible_matches():
-    s = TrackStitcher(max_gap=30)
-    a = s.update(0, [(1, 100, 100, 100, False)])
-    assert s.update(5, [(2, 400, 100, 100, False)]) != a          # too far
-    assert s.update(90, [(3, 100, 100, 100, False)]) != a         # too late
-    s = TrackStitcher(max_gap=30)
-    s.update(0, [(1, 100, 100, 100, False)])
-    ids = s.update(1, [(2, 105, 100, 100, False), (1, 100, 100, 100, False)])
-    assert ids == [2, 1]                                   # old person still visible
-
-
-def test_crossing_during_id_change_is_counted():
-    s, c = TrackStitcher(max_gap=30), LineCounter(LINE, margin=10)
-    for f in range(40):
-        if 8 <= f < 14:
-            continue  # hidden while on the line
-        y = 50 + 5 * f
-        sid, = s.update(f, [(1 if f < 8 else 2, 100, y, 100, False)])
-        c.update(f, sid, 100, y)
-    assert (c.in_count, c.out_count) == (1, 0)
-
-
 def test_person_entering_at_the_edge_gets_no_starting_side():
     counter = LineCounter(LINE, margin=10)
     for frame, y in enumerate([60, 60, 60]):       # half a body: feet look too high
@@ -109,7 +79,27 @@ def test_person_leaving_at_the_edge_is_not_counted():
     assert (counter.in_count, counter.out_count) == (0, 0)
 
 
-def test_stitcher_ignores_people_at_the_edge():
-    s = TrackStitcher(max_gap=30)
-    first = s.update(0, [(1, 100, 100, 100, False)])
-    assert s.update(5, [(2, 100, 100, 100, True)]) != first
+def reasons(ys, x=100):
+    counter = LineCounter(LINE, margin=10)
+    for frame, y in enumerate(ys):
+        counter.update(frame, 1, x, y)
+    return [d.kind for d in counter.rejected]
+
+
+def test_turning_back_is_logged_with_the_reason():
+    assert reasons([50, 60, 80, 95, 105, 108, 95, 80, 60]) == [TURNED_BACK]
+
+
+def test_lingering_person_is_logged_once():
+    assert reasons([50, 60] + [105, 106, 95, 80] * 10) == [TURNED_BACK]
+
+
+def test_walking_around_the_end_is_logged():
+    assert reasons(range(50, 151, 5), x=230) == [WENT_AROUND]
+    assert reasons(range(50, 151, 5), x=400) == []  # nowhere near the line
+
+
+def test_completed_or_distant_movement_is_not_logged_as_rejected():
+    assert reasons(range(50, 151, 5)) == []
+    assert reasons([20, 30, 40, 30, 20]) == []
+    assert reasons([60, 70, 130, 70, 60, 60]) == []  # one-frame box glitch

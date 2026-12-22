@@ -1,9 +1,16 @@
+# Python
 .venv/
 __pycache__/
 .pytest_cache/
-# Reference footage and model weights are not published
+.ruff_cache/
+
+# Secrets
+.env
+.env.*
+.streamlit/secrets.toml
+
+# Reference footage, results and model weights are not published
 *.mp4
 *.pt
 videos/
 outputs/
-.env

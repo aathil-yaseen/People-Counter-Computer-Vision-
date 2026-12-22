@@ -4,12 +4,19 @@ The line has a buffer band on both sides. A track gets a confirmed side only
 after its foot point has been beyond the band for `confirm_frames` updates.
 A crossing is counted when the confirmed side changes AND the track passed
 through the drawn segment, not around one of its ends.
+
+People who reached the line but were not counted are logged with the reason,
+so every total can be checked against the footage.
 """
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 ENTRY_DOWN_RIGHT = "Down / Right"
 ENTRY_UP_LEFT = "Up / Left"
+
+TURNED_BACK = "TURNED BACK"
+WENT_AROUND = "WENT AROUND"
+NEAR_END = 0.25  # "went around" is only logged this close to an end, in line lengths
 
 
 @dataclass(frozen=True)
@@ -56,10 +63,10 @@ class CountingLine:
 
 
 @dataclass(frozen=True)
-class CrossingEvent:
+class Decision:
     frame: int
     track_id: int
-    direction: str  # "IN" or "OUT"
+    kind: str  # "IN", "OUT", TURNED_BACK or WENT_AROUND
 
 
 @dataclass
@@ -70,6 +77,10 @@ class _TrackState:
     last_point: tuple = None
     last_distance: float = 0.0
     crossed_segment: bool = False  # did the latest line crossing hit the segment?
+    crossed_near_end: bool = False  # ...or pass just beside one of its ends?
+    far_frames: int = 0            # updates in a row past the line, not confirmed yet
+    reached_line: bool = False     # was past the line long enough to mean it
+    logged: set = field(default_factory=set)  # rejection reasons already logged
 
 
 class LineCounter:
@@ -80,11 +91,12 @@ class LineCounter:
         self.end_tolerance = end_tolerance
         self.in_count = 0
         self.out_count = 0
-        self.events = []
+        self.events = []    # counted crossings
+        self.rejected = []  # reached the line, not counted
         self._tracks = {}
 
     def update(self, frame, track_id, x, y, cut_off=False):
-        """Feed one foot point. Returns a CrossingEvent if one just completed.
+        """Feed one foot point. Returns a Decision if a crossing just completed.
 
         cut_off: the box touches the left or right picture edge, so the person
         is only partly visible and the foot point is not reliable. Skip it.
@@ -95,6 +107,9 @@ class LineCounter:
         distance = self.line.signed_distance(x, y)
         self._note_line_contact(state, x, y, distance)
         state.last_point, state.last_distance = (x, y), distance
+        past_line = state.crossed_segment and distance * state.side < 0
+        state.far_frames = state.far_frames + 1 if past_line else 0
+        state.reached_line = state.reached_line or state.far_frames >= self.confirm_frames
 
         if abs(distance) <= self.margin:  # inside the band: undecided
             state.pending_side = state.pending_frames = 0
@@ -103,6 +118,9 @@ class LineCounter:
         side = 1 if distance > 0 else -1
         if side == state.side:
             state.pending_side = state.pending_frames = 0
+            if state.reached_line:
+                state.reached_line = False
+                self._reject(state, frame, track_id, TURNED_BACK)
             return None
         if side != state.pending_side:
             state.pending_side, state.pending_frames = side, 0
@@ -112,8 +130,13 @@ class LineCounter:
 
         previous, state.side = state.side, side
         state.pending_side = state.pending_frames = 0
-        if previous == 0 or not state.crossed_segment:
-            return None  # first known side, or walked around the end of the line
+        state.reached_line, state.far_frames = False, 0
+        if previous == 0:
+            return None  # first known side
+        if not state.crossed_segment:
+            if state.crossed_near_end:
+                self._reject(state, frame, track_id, WENT_AROUND)
+            return None
         return self._record(frame, track_id, side)
 
     def _note_line_contact(self, state, x, y, distance):
@@ -124,6 +147,7 @@ class LineCounter:
         ratio = state.last_distance / (state.last_distance - distance)
         along = self.line.position_along(px + (x - px) * ratio, py + (y - py) * ratio)
         state.crossed_segment = -self.end_tolerance <= along <= 1 + self.end_tolerance
+        state.crossed_near_end = -NEAR_END <= along <= 1 + NEAR_END
 
     def _record(self, frame, track_id, side):
         direction = "IN" if side > 0 else "OUT"
@@ -131,6 +155,12 @@ class LineCounter:
             self.in_count += 1
         else:
             self.out_count += 1
-        event = CrossingEvent(frame, track_id, direction)
+        event = Decision(frame, track_id, direction)
         self.events.append(event)
         return event
+
+    def _reject(self, state, frame, track_id, reason):
+        """Log each reason once per person; someone lingering would fill the log."""
+        if reason not in state.logged:
+            state.logged.add(reason)
+            self.rejected.append(Decision(frame, track_id, reason))

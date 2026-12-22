@@ -1,0 +1,18 @@
+figure { margin: 0; }
+svg { display: block; width: 100%; height: auto; font: 600 18px "Barlow", sans-serif; }
+.floor { fill: #E3E6DF; } .band { fill: #FFC800; opacity: .28; }
+.line { stroke: #FFC800; stroke-width: 7; }
+.arrow path { fill: none; stroke: #17191C; stroke-width: 4; } .arrow text { fill: #17191C; }
+.path { fill: none; stroke-width: 4; stroke-dasharray: 100; animation: draw 7s linear infinite; }
+.path.a { stroke: #0F7A4D; } .path.b { stroke: #6C716A; }
+.dot.a { fill: #0F7A4D; offset-path: path("M190 34C180 110 226 160 214 236S190 350 214 420"); }
+.dot.b { fill: #17191C; offset-path: path("M392 34C410 100 372 160 386 222C394 262 440 262 444 214C448 160 476 110 468 40"); }
+.dot { offset-rotate: 0deg; animation: walk 7s linear infinite; }
+.note { animation: show 7s linear infinite; } .note text { fill: #fff; }
+.note.a rect { fill: #0F7A4D; } .note.b rect { fill: #17191C; }
+@keyframes walk { 0% { offset-distance: 0; } 60%, 100% { offset-distance: 100%; } }
+@keyframes draw { 0% { stroke-dashoffset: 100; } 60%, 100% { stroke-dashoffset: 0; } }
+@keyframes show { 0%, 44% { opacity: 0; } 48%, 96% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .path, .dot, .note { animation: none; } .dot { offset-distance: 100%; }
+}
